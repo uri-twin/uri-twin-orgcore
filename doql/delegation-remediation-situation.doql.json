@@ -1,0 +1,90 @@
+{
+  "schema": "subactor.doql-situation-profile/v1",
+  "id": "delegation.remediation-graph",
+  "version": 2,
+  "status": "active",
+  "subject": {
+    "kind": "process",
+    "ref": "process:delegation-remediation"
+  },
+  "sources": [
+    {
+      "id": "tickets",
+      "snapshot_path": "tickets",
+      "source_ref": "planfile:tickets/delegation-remediation",
+      "object_type": "ticket",
+      "required": true,
+      "max_objects": 2000
+    }
+  ],
+  "metrics": [
+    {
+      "id": "ticket_count",
+      "operation": "count",
+      "source": "tickets"
+    },
+    {
+      "id": "recursive_remediation_count",
+      "operation": "count_where",
+      "source": "tickets",
+      "where": "item.is_remediation == true and item.parent_is_remediation == true"
+    },
+    {
+      "id": "active_recursive_remediation_count",
+      "operation": "count_where",
+      "source": "tickets",
+      "where": "item.is_remediation == true and item.parent_is_remediation == true and item.is_terminal == false"
+    },
+    {
+      "id": "contained_recursive_remediation_count",
+      "operation": "count_where",
+      "source": "tickets",
+      "where": "item.is_remediation == true and item.parent_is_remediation == true and item.is_terminal == true"
+    }
+  ],
+  "assessments": [
+    {
+      "id": "remediation_graph",
+      "rules": [
+        {
+          "when": "metrics.active_recursive_remediation_count == 0",
+          "value": "valid",
+          "priority": 100
+        },
+        {
+          "when": "metrics.active_recursive_remediation_count > 0",
+          "value": "recursive",
+          "priority": 90
+        }
+      ]
+    }
+  ],
+  "decision_candidates": [
+    {
+      "id": "contain_recursive_remediation",
+      "title": "Contain an existing recursive remediation chain",
+      "when": "situation.assessments.remediation_graph == \"recursive\"",
+      "owner": "bot:safety-operator-bot",
+      "strategy_ref": "strategy:remediation-recursion.contain/v1",
+      "eql_ref": "eql:remediation-non-recursive/v1",
+      "evidence_refs": [
+        "snapshot:planfile/delegation-remediation-graph"
+      ]
+    }
+  ],
+  "policy": {
+    "read_only": true,
+    "automatic_mutation_allowed": false,
+    "include_raw_objects": false,
+    "max_total_objects": 2000,
+    "max_decision_candidates": 5
+  },
+  "provenance": {
+    "created_by": "bot:safety-operator-bot",
+    "created_at": "2026-07-23T12:00:00.000Z",
+    "knowledge_refs": [
+      "knowledge://subactor/architecture.ticket-lifecycle-runtime/v1",
+      "knowledge://subactor/architecture.doql-digital-twin-situation/v2"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "subactor.doql-situation-profile/v1",
+  "id": "organization.project-portfolio-situation",
+  "version": 1,
+  "status": "active",
+  "subject": {"kind": "organization", "ref": "organization:subactor"},
+  "sources": [
+    {"id": "projects", "snapshot_path": "projects", "source_ref": "snapshot:projects/project-manifests", "object_type": "project", "required": true, "max_objects": 100}
+  ],
+  "metrics": [
+    {"id": "project_count", "operation": "count", "source": "projects"},
+    {"id": "projects_with_domain", "operation": "count_where", "source": "projects", "where": "item.domain exists"},
+    {"id": "unique_domain_count", "operation": "distinct_count", "source": "projects", "field": "domain"},
+    {"id": "domain_coverage_ratio", "operation": "ratio", "numerator": "projects_with_domain", "denominator": "project_count", "precision": 4}
+  ],
+  "assessments": [
+    {"id": "portfolio_identity", "rules": [
+      {"when": "metrics.project_count == metrics.unique_domain_count", "value": "consistent", "priority": 100},
+      {"when": "metrics.project_count >= 0", "value": "inconsistent", "priority": 0}
+    ]},
+    {"id": "domain_coverage", "rules": [
+      {"when": "metrics.domain_coverage_ratio == 1", "value": "complete", "priority": 100},
+      {"when": "metrics.domain_coverage_ratio >= 0", "value": "incomplete", "priority": 0}
+    ]}
+  ],
+  "decision_candidates": [
+    {"id": "reconcile_project_identity", "title": "Reconcile duplicate project domain identities", "when": "situation.assessments.portfolio_identity == \"inconsistent\"", "owner": "bot:project-operator-bot", "strategy_ref": "strategy:project-identity.reconcile/v1", "eql_ref": "eql:project-domain-identities-unique/v1", "evidence_refs": ["snapshot:projects/project-manifests"]},
+    {"id": "complete_project_domains", "title": "Complete missing project domain declarations", "when": "situation.assessments.domain_coverage == \"incomplete\"", "owner": "bot:project-operator-bot", "strategy_ref": "strategy:project-domain.complete/v1", "eql_ref": "eql:project-domain-coverage-complete/v1", "evidence_refs": ["snapshot:projects/project-manifests"]}
+  ],
+  "policy": {"read_only": true, "automatic_mutation_allowed": false, "include_raw_objects": false, "max_total_objects": 100, "max_decision_candidates": 10},
+  "provenance": {"created_by": "bot:architecture-bot", "created_at": "2026-07-22T13:45:00.000Z", "knowledge_refs": ["knowledge://subactor/architecture.doql-digital-twin-situation/v2"]}
+}

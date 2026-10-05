@@ -1,0 +1,15 @@
+{
+  "schema": "subactor.digital-twin-rule/v1",
+  "id": "twin-orgcore-portfolio-uniqueness",
+  "version": 1,
+  "kind": "constitutional_invariant_rule",
+  "target": "organization_project_portfolio",
+  "rule": {
+    "name": "portfolio_identity_uniqueness",
+    "description": "Enforces unique domain identities across all active projects in the portfolio",
+    "invariants": [
+      "unique_project_id",
+      "unique_domain_declaration"
+    ]
+  }
+}

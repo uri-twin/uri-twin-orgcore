@@ -1,0 +1,21 @@
+{
+  "name": "@subactor/twin-orgcore",
+  "version": "1.0.0",
+  "description": "Digital Twin simulation and DOQL situation output integrity rules for Organization Core",
+  "type": "module",
+  "main": "src/index.mjs",
+  "scripts": {
+    "test": "node src/index.mjs --test",
+    "smoke": "node src/index.mjs --smoke"
+  },
+  "keywords": [
+    "subactor",
+    "digital-twin",
+    "orgcore",
+    "doql",
+    "constitution",
+    "smoke-test"
+  ],
+  "author": "Subactor Platform Team",
+  "license": "UNLICENSED"
+}
